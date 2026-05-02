@@ -81,6 +81,7 @@ class Game:
     def reset(self):
         self.score = 0
         self.lives = 3
+        self.level = 1
         self.game_over = False
         self.game_paused = False
         self.clear_message()
@@ -94,7 +95,7 @@ class Game:
 
     def next_level(self):
         self.level += 1
-        self.show_message(f"Level {self.level}! Press any key to continue")
+        self.show_message(f"Level {self.level}! Press SPACE or ENTER to continue")
         self.game_paused = True
 
     def resume(self):
