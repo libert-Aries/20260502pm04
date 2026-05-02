@@ -61,6 +61,10 @@ def main():
             if not game.game_over and not game.game_paused:
                 paddle.move_right(WIDTH)
 
+        def update_ball_speed():
+            speed_multiplier = 1 + (game.level - 1) * 0.2
+            ball.set_speed_multiplier(speed_multiplier)
+
         def restart_game():
             game.reset()
             ball.reset()
@@ -68,6 +72,7 @@ def main():
 
         def handle_key():
             if game.game_paused:
+                update_ball_speed()
                 game.resume()
 
         def on_close():

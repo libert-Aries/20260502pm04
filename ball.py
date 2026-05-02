@@ -9,8 +9,9 @@ class Ball:
         self.ball.color("white")
         self.ball.penup()
         self.ball.goto(0, -200)
-        self.ball.dx = 3
-        self.ball.dy = 3
+        self.base_speed = 3
+        self.ball.dx = self.base_speed
+        self.ball.dy = self.base_speed
 
     def move(self):
         self.ball.setx(self.ball.xcor() + self.ball.dx)
@@ -48,7 +49,19 @@ class Ball:
 
     def reset(self):
         self.ball.goto(0, -200)
-        self.ball.dy = 3
+        self.ball.dx = self.base_speed
+        self.ball.dy = self.base_speed
+
+    def set_speed_multiplier(self, multiplier):
+        speed = self.base_speed * multiplier
+        if self.ball.dx > 0:
+            self.ball.dx = speed
+        else:
+            self.ball.dx = -speed
+        if self.ball.dy > 0:
+            self.ball.dy = speed
+        else:
+            self.ball.dy = -speed
 
     def xcor(self):
         return self.ball.xcor()
