@@ -1,5 +1,5 @@
 import turtle
-import time
+import tkinter as tk
 from paddle import Paddle
 from ball import Ball
 from brick import Brick
@@ -14,6 +14,7 @@ BRICK_WIDTH = 80
 BRICK_HEIGHT = 25
 BRICK_START_Y = 200
 BRICK_COLORS = ["red", "orange", "yellow", "green", "blue"]
+GAME_SPEED = 10
 
 
 def create_bricks():
@@ -38,61 +39,88 @@ def reset_bricks(bricks):
 
 
 def main():
-    wn = turtle.Screen()
-    wn.title("Breakout Game")
-    wn.bgcolor("black")
-    wn.setup(width=WIDTH, height=HEIGHT)
-    wn.tracer(0)
+    try:
+        wn = turtle.Screen()
+        wn.title("Breakout Game")
+        wn.bgcolor("black")
+        wn.setup(width=WIDTH, height=HEIGHT)
+        wn.tracer(0)
 
-    paddle = Paddle()
-    ball = Ball()
-    game = Game(WIDTH, HEIGHT)
-    bricks = create_bricks()
+        running = True
 
-    def paddle_left():
-        if not game.game_over and not game.game_paused:
-            paddle.move_left(WIDTH)
+        paddle = Paddle()
+        ball = Ball()
+        game = Game(WIDTH, HEIGHT)
+        bricks = create_bricks()
 
-    def paddle_right():
-        if not game.game_over and not game.game_paused:
-            paddle.move_right(WIDTH)
+        def paddle_left():
+            if not game.game_over and not game.game_paused:
+                paddle.move_left(WIDTH)
 
-    def restart_game():
-        game.reset()
-        ball.reset()
-        reset_bricks(bricks)
+        def paddle_right():
+            if not game.game_over and not game.game_paused:
+                paddle.move_right(WIDTH)
 
-    def handle_key():
-        if game.game_paused:
-            game.resume()
+        def restart_game():
+            game.reset()
+            ball.reset()
+            reset_bricks(bricks)
 
-    wn.listen()
-    wn.onkeypress(paddle_left, "Left")
-    wn.onkeypress(paddle_right, "Right")
-    wn.onkeypress(restart_game, "r")
-    wn.onkeypress(restart_game, "R")
-    wn.onkeypress(handle_key, "space")
-    wn.onkeypress(handle_key, "Return")
+        def handle_key():
+            if game.game_paused:
+                game.resume()
 
-    while True:
-        wn.update()
+        def on_close():
+            nonlocal running
+            running = False
+            try:
+                wn.bye()
+            except:
+                pass
 
-        if not game.game_over and not game.game_paused:
-            ball.move()
-            ball.check_wall_collision(WIDTH, HEIGHT)
-            ball.check_paddle_collision(paddle)
-            ball.check_brick_collision(bricks, game)
+        canvas = wn.getcanvas()
+        root = canvas.winfo_toplevel()
+        root.protocol("WM_DELETE_WINDOW", on_close)
 
-            if ball.ycor() < -300:
-                ball.reset()
-                game.lose_life()
+        wn.listen()
+        wn.onkeypress(paddle_left, "Left")
+        wn.onkeypress(paddle_right, "Right")
+        wn.onkeypress(restart_game, "r")
+        wn.onkeypress(restart_game, "R")
+        wn.onkeypress(handle_key, "space")
+        wn.onkeypress(handle_key, "Return")
 
-            if game.check_win(bricks):
-                game.next_level()
-                ball.reset()
-                reset_bricks(bricks)
+        def game_loop():
+            nonlocal running
+            if not running:
+                return
 
-        time.sleep(0.01)
+            try:
+                if not game.game_over and not game.game_paused:
+                    ball.move()
+                    ball.check_wall_collision(WIDTH, HEIGHT)
+                    ball.check_paddle_collision(paddle)
+                    ball.check_brick_collision(bricks, game)
+
+                    if ball.ycor() < -300:
+                        ball.reset()
+                        game.lose_life()
+
+                    if game.check_win(bricks):
+                        game.next_level()
+                        ball.reset()
+                        reset_bricks(bricks)
+
+                wn.update()
+                wn.ontimer(game_loop, GAME_SPEED)
+            except tk.TclError:
+                running = False
+
+        game_loop()
+        wn.mainloop()
+
+    except Exception as e:
+        print(f"Game ended: {e}")
 
 
 if __name__ == "__main__":
